@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte AADD CF - POS más bajos</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .report {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            padding: 40px 45px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Encabezado */
+        .header {
+            border-bottom: 4px solid #e63946;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #1a3b5d;
+            font-weight: 700;
+        }
+
+        .header h1 span {
+            color: #e63946;
+        }
+
+        .header .sub {
+            color: #4a5b6e;
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: right;
+        }
+
+        .header .sub strong {
+            color: #1a3b5d;
+        }
+
+        /* Tarjetas resumen */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 35px;
+        }
+
+        .kpi-card {
+            background: #f8faff;
+            padding: 16px 18px;
+            border-radius: 14px;
+            border-left: 5px solid #e63946;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .kpi-card .label {
+            font-size: 13px;
+            color: #5a6b7e;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .kpi-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a3b5d;
+            margin-top: 4px;
+        }
+
+        .kpi-card .value small {
+            font-size: 14px;
+            font-weight: 400;
+            color: #5a6b7e;
+        }
+
+        .kpi-card.danger {
+            border-left-color: #e63946;
+        }
+
+        .kpi-card.warning {
+            border-left-color: #f4a261;
+        }
+
+        .kpi-card.success {
+            border-left-color: #2a9d8f;
+        }
+
+        /* Tablas */
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a3b5d;
+            margin: 30px 0 16px 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e9edf2;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        table thead {
+            background: #1a3b5d;
+            color: white;
+        }
+
+        table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        table td {
+            padding: 11px 10px;
+            border-bottom: 1px solid #e9edf2;
+            color: #1e2a3a;
+        }
+
+        table tbody tr:hover {
+            background: #f4f7fc;
+        }
+
+        table .highlight-row {
+            background: #fff0ee;
+        }
+
+        table .highlight-row td {
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge.danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Gráficos */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0 20px 0;
+        }
+
+        .chart-box {
+            background: #fafcff;
+            padding: 20px 18px 12px 18px;
+            border-radius: 16px;
+            border: 1px solid #e9edf2;
+        }
+
+        .chart-box h4 {
+            font-size: 15px;
+            color: #1a3b5d;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .chart-box canvas {
+            max-height: 220px;
+            width: 100% !important;
+        }
+
+        /* Conclusiones */
+        .conclusiones {
+            background: #f8faff;
+            padding: 22px 28px;
+            border-radius: 16px;
+            margin-top: 30px;
+            border-left: 6px solid #e63946;
+        }
+
+        .conclusiones h3 {
+            color: #1a3b5d;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .conclusiones ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .conclusiones ul li {
+            padding: 6px 0 6px 28px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23e63946" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>') left center no-repeat;
+            background-size: 18px;
+            color: #1e2a3a;
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 16px;
+            border-top: 1px solid #e9edf2;
+            font-size: 13px;
+            color: #6a7b8e;
+            text-align: center;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .report { box-shadow: none; border-radius: 0; padding: 30px; }
+            .kpi-card { background: #f5f7fa; }
+            .chart-box { background: #f5f7fa; }
+            .conclusiones { background: #f5f7fa; }
+            .table-wrapper { page-break-inside: avoid; }
+            .charts-row { page-break-inside: avoid; }
+        }
+
+        @media (max-width: 700px) {
+            .charts-row { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .header .sub { text-align: left; width: 100%; }
+            .report { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="report" id="reporte">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            <h1>📊 AADD CF · <span>POS más bajos</span></h1>
+            <div style="margin-top:6px; color:#4a5b6e; font-size:14px;">
+                Análisis de desempeño · Junio 2026
+            </div>
+        </div>
+        <div class="sub">
+            <strong>Región:</strong> Victor Lazo<br>
+            <strong>Supervisor:</strong> Candy Odar<br>
+            <strong>Formato:</strong> Tienda
+        </div>
+    </div>
+
+    <!-- KPI RESUME -->
+    <div class="kpi-grid">
+        <div class="kpi-card danger">
+            <div class="label">POS con menor venta</div>
+            <div class="value">119286</div>
+            <div style="font-size:13px; color:#4a5b6e;">Av. Cayma · S/ 31,952</div>
+        </div>
+        <div class="kpi-card danger">
+            <div class="label">Cumplimiento más bajo</div>
+            <div class="value">26.1%</div>
+            <div style="font-size:13px; color:#4a5b6e;">POS 119286 · Av. Cayma</div>
+        </div>
+        <div class="kpi-card warning">
+            <div class="label">Caída anual más fuerte</div>
+            <div class="value">-51.7%</div>
+            <div style="font-size:13px; color:#4a5b6e;">POS 119286 · Av. Cayma</div>
+        </div>
+        <div class="kpi-card success">
+            <div class="label">Total ventas AADD CF</div>
+            <div class="value">S/ 303,512 <small>+13 POS</small></div>
+        </div>
+    </div>
+
+    <!-- TABLA TOP 5 -->
+    <div class="section-title">📍 Top 5 POS con menor venta</div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Código</th>
+                    <th>POS</th>
+                    <th>Ventas (S/)</th>
+                    <th>Cuota Mensual</th>
+                    <th>Cumplimiento</th>
+                    <th>VAR % MA</th>
+                    <th>VAR % AA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="highlight-row">
+                    <td>1</td>
+                    <td><strong>119286</strong></td>
+                    <td>Av. Cayma</td>
+                    <td><strong>31,952.5</strong></td>
+                    <td>122,584</td>
+                    <td><span class="badge danger">26.1%</span></td>
+                    <td>-37.0%</td>
+                    <td><span class="badge danger">-51.7%</span></td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>124978</td>
+                    <td>Tiabaya Av. Arequipa N°314</td>
+                    <td>30,205.3</td>
+                    <td>62,737</td>
+                    <td><span class="badge warning">48.1%</span></td>
+                    <td><span class="badge success">+134.5%</span></td>
+                    <td><span class="badge success">+129.6%</span></td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>121972</td>
+                    <td>Av. Principal El Pedregal</td>
+                    <td>17,370.0</td>
+                    <td>39,373</td>
+                    <td><span class="badge warning">44.1%</span></td>
+                    <td><span class="badge success">+33.9%</span></td>
+                    <td><span class="badge danger">-45.5%</span></td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>123568</td>
+                    <td>Av. Victor Andrés Belaunde N°B9</td>
+                    <td>14,133.0</td>
+                    <td>34,799</td>
+                    <td><span class="badge warning">40.6%</span></td>
+                    <td>-4.2%</td>
+                    <td><span class="badge danger">-42.5%</span></td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>125977</td>
+                    <td>Av. Pumacahua N°106</td>
+                    <td>9,624.4</td>
+                    <td>14,152</td>
+                    <td><span class="badge warning">68.0%</span></td>
+                    <td><span class="badge success">+151.3%</span></td>
+                    <td><span class="badge danger">-25.1%</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- GRÁFICOS -->
+    <div class="section-title">📈 Visualización de desempeño</div>
+    <div class="charts-row">
+        <div class="chart-box">
+            <h4>Ventas AADD CF (S/)</h4>
+            <canvas id="ventasChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <h4>Cumplimiento de cuota (%)</h4>
+            <canvas id="cumplimientoChart"></canvas>
+        </div>
+    </div>
+
+    <!-- CONCLUSIONES -->
+    <div class="conclusiones">
+        <h3>🎯 Conclusiones y acciones recomendadas</h3>
+        <ul>
+            <li><strong>POS crítico:</strong> 119286 (Av. Cayma) – solo 26.1% de cumplimiento y caída anual de -51.7%. Requiere intervención inmediata en surtido y promociones.</li>
+            <li><strong>POS con mejora:</strong> 125977 (Av. Pumacahua) crece +151% vs mes anterior, pero su volumen es bajo; necesita impulso en visibilidad.</li>
+            <li><strong>124978 (Tiabaya):</strong> único con crecimiento anual positivo (+129.6%), aunque su cumplimiento sigue bajo (48.1%).</li>
+            <li><strong>Acción general:</strong> revisar frecuencia de visita, exhibición y competencia en los 5 POS. Meta: alcanzar ≥70% de cumplimiento en 2 meses.</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        Reporte generado automáticamente · Datos al 22 de junio 2026 · AADD CF · Victor Lazo / Candy Odar
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Gráfico 1: Ventas
+        const ctx1 = document.getElementById('ventasChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['119286\nAv. Cayma', '124978\nTiabaya', '121972\nEl Pedregal', '123568\nV.A. Belaunde', '125977\nPumacahua'],
+                datasets: [{
+                    label: 'Ventas (S/)',
+                    data: [31952.5, 30205.3, 17370.0, 14133.0, 9624.4],
+                    backgroundColor: ['#e63946', '#f4a261', '#e9c46a', '#2a9d8f', '#264653'],
+                    borderRadius: 6,
+                    barPercentage: 0.65,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: (ctx) => 'S/ ' + ctx.raw.toLocaleString() } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: (v) => 'S/ ' + v.toLocaleString() } }
+                }
+            }
+        });
+
+        // Gráfico 2: Cumplimiento
+        const ctx2 = document.getElementById('cumplimientoChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['119286', '124978', '121972', '123568', '125977'],
+                datasets: [{
+                    label: 'Cumplimiento (%)',
+                    data: [26.1, 48.1, 44.1, 40.6, 68.0],
+                    backgroundColor: ['#e63946', '#f4a261', '#e9c46a', '#2a9d8f', '#264653'],
+                    borderRadius: 6,
+                    barPercentage: 0.65,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: (ctx) => ctx.raw + '%' } }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
